@@ -7,8 +7,10 @@
         <ul class="dropdown-menu">
             <li><a class="dropdown-item" href="/loker">Loker</a></li>
             <li><a class="dropdown-item" href="/beasiswa">Beasiswa</a></li>
-            <li><a class="dropdown-item" href="/prestasi">prestasi</a></li>
-
+            <li><a class="dropdown-item" href="/prestasi">Prestasi</a></li>
+            @auth
+            <li><a class="dropdown-item" href="/prestasi-mahasiswa">Upload Prestasi</a></li>    
+            @endauth
         </ul>
     </li>
 

@@ -19,9 +19,9 @@ class UsersTableSeeder extends Seeder
         $sid = Str::uuid();
         DB::table('users')->insert([
             'id' => $sid,
-            'username' => 'superadmin',
-            'name' => 'Super',
-            'email' => 'superadmin@starter-kit.com',
+            'username' => 'wakilrektor3',
+            'name' => 'Wakil rektor 3',
+            'email' => 'wakilrektro3@akba.ac.id',
             'email_verified_at' => now(),
             'password' => Hash::make('superadmin'),
             'created_at' => now(),

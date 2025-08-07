@@ -17,6 +17,8 @@
 
     @include('components.layouts.partials.footer')
 
+    @stack('scripts')
+    @stack('styles')
 </body>
 
 </html>

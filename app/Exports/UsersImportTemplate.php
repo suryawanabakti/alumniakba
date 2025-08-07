@@ -12,7 +12,7 @@ class UsersImportTemplate implements FromArray, WithHeadings, ShouldAutoSize
     {
         return [
             'name',
-            'username',
+            'nim',
             'nama_ayah',
             // Add other fields as needed
         ];

@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Models\User;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -30,13 +31,14 @@ class UsersExport implements FromCollection, WithHeadings, WithMapping
 
     public function headings(): array
     {
-        // Heading pertama adalah user_id, lalu question_text dari response
-        return array_merge($this->questions);
+        return array_merge(['Nama User'], $this->questions);
     }
-
     public function map($row): array
     {
         $user_id = $row['user_id'];
+        $user = User::find($user_id);
+        $user_name = $user ? $user->name : 'Unknown';
+
         $responses = collect($row['response'])->pluck('answer', 'question_text');
 
         // Susun jawaban sesuai dengan urutan headings
@@ -45,6 +47,6 @@ class UsersExport implements FromCollection, WithHeadings, WithMapping
             $answers[] = isset($responses[$question]) ? json_decode($responses[$question], true) ?? $responses[$question] : '';
         }
 
-        return array_merge($answers);
+        return array_merge([$user_name], $answers);
     }
 }

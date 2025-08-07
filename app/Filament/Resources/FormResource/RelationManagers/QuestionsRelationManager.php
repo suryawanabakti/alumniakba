@@ -22,6 +22,16 @@ class QuestionsRelationManager extends RelationManager
                 Forms\Components\TextInput::make('question_text')
                     ->required()
                     ->maxLength(255)->columnSpanFull(),
+                Forms\Components\Select::make('jenis_pertanyaan')
+                    ->columnSpanFull()
+                    ->label('Jenis Pertanyaan')
+                    ->options([
+                        'Semua' => 'Semua',
+                        'Tidak kerja' => 'Tidak kerja',
+                        'Bekerja' => 'Bekerja',
+                        'Wiraswasta' => 'Wiraswasta',
+                        'Lanjut kuliah' => 'Lanjut kuliah',
+                    ]),
                 Forms\Components\Select::make('question_type')
                     ->columnSpanFull()
                     ->label('Question Type')
@@ -55,8 +65,9 @@ class QuestionsRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('question_text')
             ->columns([
-                Tables\Columns\TextColumn::make('question_text'),
-                Tables\Columns\TextColumn::make('question_type'),
+                Tables\Columns\TextColumn::make('question_text')->label('Pertanyaan'),
+                Tables\Columns\TextColumn::make('question_type')->label('Tipe'),
+                Tables\Columns\TextColumn::make('jenis_pertanyaan'),
             ])
             ->filters([
                 //

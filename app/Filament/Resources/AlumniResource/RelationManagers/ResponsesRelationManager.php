@@ -11,6 +11,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class ResponsesRelationManager extends RelationManager
@@ -25,6 +26,16 @@ class ResponsesRelationManager extends RelationManager
                     ->required()
                     ->maxLength(255),
             ]);
+    }
+
+    public function canEdit(Model $model): bool
+    {
+        return false;
+    }
+
+    public function canDelete(Model $model): bool
+    {
+        return false;
     }
 
     public function table(Table $table): Table

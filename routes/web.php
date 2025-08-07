@@ -2,6 +2,7 @@
 
 use App\Exports\UsersExport;
 use App\Exports\UsersImportTemplate;
+use App\Http\Controllers\PrestasiMahasiswaController;
 use App\Models\Alumni;
 use App\Models\Form;
 use App\Models\InformasiBeasiswa;
@@ -29,12 +30,22 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+
+
+Route::get('/upload-prestasi', function () {
+    return view('upload-prestasi');
+});
+
+
 Route::get('/login', function () {
     if (auth()->user()) {
         return redirect()->route('kuesioner');
     }
     return view('login');
 })->name('login');
+
+Route::resource('prestasi-mahasiswa', PrestasiMahasiswaController::class)->middleware('auth');
+
 
 Route::post('/authenticate', function (Request $request) {
     $request->validate([
@@ -83,7 +94,7 @@ Route::get('/beasiswa', function () {
 });
 
 Route::get('/prestasi', function () {
-    $prestasi  = User::orderBy('ipk', 'DESC')->role('alumni')->get()->take(10);
+    $prestasi  = User::orderBy('ipk', 'DESC')->where('berprestasi', 1)->role('alumni')->get();
     return view('prestasi', ['prestasi' => $prestasi]);
 });
 
@@ -103,22 +114,64 @@ Route::get('/kuesioner/{form}', function (Form $form) {
 Route::get('/download-users-template', function () {
     return Excel::download(new UsersImportTemplate, 'users_import_template.xlsx');
 })->name('download.users.template');
-Route::get('/report/{form}', function (Form $form) {
-    $questions = $form->questions()->with('responses')->get();
 
-    $report = $questions->map(function ($question) {
-        $answers = $question->responses->where('question_id', $question->id);
+Route::get('/report/{form}', function (Request $request, Form $form) {
+    $selectedAngkatan = $request->query('angkatan');
+  
+    // Ambil pertanyaan dan user yang menjawab
+    $questions = $form->questions()->with('responses.user')->get();
 
-        // Jika pertanyaan memiliki pilihan ganda (checkbox), maka jawabannya berupa array JSON
-        $answerCounts = $answers->groupBy('answer')->map(fn($group) => $group->count());
+    // Daftar angkatan tetap (atau bisa diambil dari user jika mau dinamis)
+    $angkatanList = ["2025", "2024", "2023", "2022"];
+
+     $report = $questions->map(function ($question) use ($selectedAngkatan) {
+        // Filter responses sesuai angkatan jika ada filter
+        $filteredResponses = $question->responses->filter(function ($response) use ($selectedAngkatan) {
+            if (!$selectedAngkatan) return true; // tanpa filter, tampilkan semua
+            return optional($response->user)->angkatan === $selectedAngkatan;
+        });
+
+        // Hitung jumlah berdasarkan jawaban
+        $answerCounts = $filteredResponses->groupBy('answer')->map(fn($group) => $group->count());
+
         return [
             'question' => $question->question_text,
             'type' => $question->question_type,
+                 'jenis_pertanyaan' => $question->jenis_pertanyaan,
             'responses' => $answerCounts,
+            'responseData' => $filteredResponses->values(), // untuk tabel
         ];
     });
+    
+        
+$totalUserIds = collect($report)
+    ->flatMap(function ($q) {
+        return collect($q['responseData'])
+            ->filter(fn($resp) => !empty($resp['answer']))
+            ->pluck('user_id');
+    })
+    ->unique()
+    ->count();
 
-    return view('report', compact('report'));
+$barChartData = collect($report)
+    ->groupBy('jenis_pertanyaan')
+    ->map(function ($items) use ($totalUserIds) {
+        $userIds = collect($items)
+            ->flatMap(function ($q) {
+                return collect($q['responseData'])
+                    ->filter(fn($resp) => !empty($resp['answer']))
+                    ->pluck('user_id');
+            })
+            ->unique();
+
+        $count = $userIds->count();
+        return $totalUserIds > 0 ? round(($count / $totalUserIds) * 100, 2) : 0;
+    })->except('Semua');
+
+
+
+
+    return view('report', compact('report', 'angkatanList','barChartData', 'form'));
 })->name('report');
 
 Route::get('/alumni/report', function () {

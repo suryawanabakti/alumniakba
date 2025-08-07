@@ -30,7 +30,10 @@ class User extends Authenticatable implements FilamentUser, HasName, HasMedia
      * @var array<int, string>
      */
     protected $guarded = ['id'];
-
+    public function prestasiMahasiswas()
+    {
+        return $this->hasMany(PrestasiMahasiswa::class);
+    }
     /**
      * The attributes that should be hidden for serialization.
      *

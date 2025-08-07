@@ -13,8 +13,8 @@ class UsersImport implements ToModel, WithHeadingRow
     {
         return       $user =  User::create([
             'name'     => $row['name'],
-            'email'    => $row['username'],
-            'username'    => $row['username'],
+            'email'    => $row['nim'],
+            'username'    => $row['nim'],
             'password' => Hash::make($row['nama_ayah'] ?? 'password123'),
             'nama_ayah' => $row['nama_ayah'],
             // Add other fields as needed
